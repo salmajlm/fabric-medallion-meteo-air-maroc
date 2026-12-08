@@ -67,6 +67,8 @@ Les deux faits partagent les mêmes dimensions : un seul filtre ville / période
 
 ## Dashboard
 
+![Dashboard](docs/img/dashboard.jpg)
+
 Modèle sémantique en **Direct Lake** sur les tables Delta du Lakehouse, rapport Power BI : cartes (température moyenne, pluie moyenne par jour, vent maximum), courbes de température et d'AQI par ville, barres de pluie cumulée et de PM10 par ville, filtres ville et période.
 
 ## Structure du dépôt
@@ -81,7 +83,7 @@ Modèle sémantique en **Direct Lake** sur les tables Delta du Lakehouse, rappor
 │   ├── 03_star_model.ipynb
 │   └── 04_demo_spark.ipynb           # démonstration Spark / Delta (historique, time travel)
 ├── pipeline/pl_ingest_meteo.json     # définition du pipeline (identifiants remplacés par des placeholders)
-└── docs/img/architecture.png        # schéma d'architecture
+└── docs/img/                         # schéma d'architecture, capture du dashboard
 ```
 
 ## Reproduire
@@ -106,3 +108,9 @@ Modèle sémantique en **Direct Lake** sur les tables Delta du Lakehouse, rappor
 - Un notebook Silver générique piloté par un fichier de configuration (`sources.json`) pour ajouter une source sans dupliquer le code.
 - Change Data Feed Delta pour propager seulement les changements vers le modèle en constellation.
 - Page « Qualité » dans le dashboard à partir des journaux qualité.
+
+## Auteur
+
+Salma Jallam, ENSA Kénitra (Big Data & Data Science)  
+GitHub : [github.com/salmajlm](https://github.com/salmajlm)  
+Dépôt : [salmajlm/fabric-medallion-meteo-air-maroc](https://github.com/salmajlm/fabric-medallion-meteo-air-maroc)
