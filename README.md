@@ -1,10 +1,8 @@
 # fabric-medallion-meteo-air-maroc
 
-Pipeline de données **Microsoft Fabric** multi-sources (météo + qualité de l'air) pour 7 villes du Maroc : ingestion horaire d'APIs, architecture médaillon (Bronze / Silver / Gold) sur Delta Lake, modèle en étoile et dashboard Power BI en **Direct Lake**.
+Pipeline de données **Microsoft Fabric** multi-sources (météo + qualité de l'air) pour 7 villes du Maroc : ingestion horaire d'APIs, architecture médaillon (Bronze / Silver / Gold) sur Delta Lake, modèle en constellation et dashboard Power BI en **Direct Lake**.
 
 Projet réalisé dans le cadre de la formation Big Data & Data Science, ENSA Kénitra. Développé sur une capacité d'essai Fabric.
-
-![Dashboard](docs/img/dashboard.png)
 
 ## Sources de données
 
@@ -19,6 +17,8 @@ Les 7 villes (Kenitra, Rabat, Casablanca, Tanger, Fes, Marrakech, Agadir) sont d
 
 ## Architecture
 
+![Architecture](docs/img/architecture.png)
+
 ```mermaid
 flowchart LR
     CSV["cities.csv<br/>(Files/config)"] --> LK["Lookup_villes"]
@@ -30,16 +30,14 @@ flowchart LR
     BA --> NA["Notebook 02<br/>Silver + Gold air"]
     NW --> GW[("gold_weather_daily")]
     NA --> GA[("gold_air_quality_daily")]
-    GW --> NS["Notebook 03<br/>Modèle en étoile"]
+    GW --> NS["Notebook 03<br/>Modèle en constellation"]
     GA --> NS
     NS --> ST[("dim_city, dim_date<br/>fact_weather_daily<br/>fact_air_quality_daily")]
     ST --> SM["Modèle sémantique<br/>Direct Lake"]
     SM --> RP["Rapport Power BI"]
 ```
 
-Les deux branches (météo et air) sont **indépendantes** : si l'API air est en panne, la branche météo continue. Le notebook du modèle en étoile attend la réussite des deux.
-
-![Pipeline](docs/img/pipeline_canvas.png)
+Les deux branches (météo et air) sont **indépendantes** : si l'API air est en panne, la branche météo continue. Le notebook du modèle en constellation attend la réussite des deux.
 
 ## Couches de données
 
@@ -56,7 +54,7 @@ Les deux branches (météo et air) sont **indépendantes** : si l'API air est en
 - `gold_weather_daily` : température (moyenne, max, min), humidité moyenne, précipitations totales, vent max.
 - `gold_air_quality_daily` : moyennes journalières PM10, PM2.5, NO2, ozone, AQI (moyen et max), et `nb_heures` pour repérer les jours incomplets.
 
-**Modèle en étoile** (clés de substitution) :
+**Modèle en constellation** (deux tables de faits partageant les mêmes dimensions, clés de substitution) :
 
 | Table | Grain |
 |---|---|
@@ -66,8 +64,6 @@ Les deux branches (météo et air) sont **indépendantes** : si l'API air est en
 | `fact_air_quality_daily` | ville × jour |
 
 Les deux faits partagent les mêmes dimensions : un seul filtre ville / période pilote la météo et l'air. Le notebook vérifie à chaque run l'absence d'orphelins et de doublons sur le grain.
-
-![Modèle](docs/img/model_view.png)
 
 ## Dashboard
 
@@ -85,7 +81,7 @@ Modèle sémantique en **Direct Lake** sur les tables Delta du Lakehouse, rappor
 │   ├── 03_star_model.ipynb
 │   └── 04_demo_spark.ipynb           # démonstration Spark / Delta (historique, time travel)
 ├── pipeline/pl_ingest_meteo.json     # définition du pipeline (identifiants remplacés par des placeholders)
-└── docs/img/                         # captures
+└── docs/img/architecture.png        # schéma d'architecture
 ```
 
 ## Reproduire
@@ -103,10 +99,10 @@ Modèle sémantique en **Direct Lake** sur les tables Delta du Lakehouse, rappor
 - Le code est versionné sur GitHub **manuellement** : l'intégration Git de Fabric n'est pas utilisée.
 - Pas de tests automatisés : la validité est contrôlée par les contrôles intégrés (complétude, doublons, orphelins) et le journal qualité.
 - Dépendance à une seule source d'API (Open-Meteo), avec retry mais sans source de secours.
-- Le Gold et le modèle en étoile sont recalculés en entier à chaque run (volumes faibles).
+- Le Gold et le modèle en constellation sont recalculés en entier à chaque run (volumes faibles).
 
 ## Pistes d'évolution
 
 - Un notebook Silver générique piloté par un fichier de configuration (`sources.json`) pour ajouter une source sans dupliquer le code.
-- Change Data Feed Delta pour propager seulement les changements vers le modèle en étoile.
+- Change Data Feed Delta pour propager seulement les changements vers le modèle en constellation.
 - Page « Qualité » dans le dashboard à partir des journaux qualité.
